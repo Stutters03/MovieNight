@@ -1,9 +1,12 @@
 import express from 'express'
+import cors from 'cors'
 import { PORT } from './config.js'
 import { getFaves, getMovie, getMovies } from './readUtil.js'
 import { addToFavs, deleteFromFaves,  } from './creatUtils.js'
 
 const app = express()
+
+app.use(cors())
 
 app.listen(PORT, () => {
     console.log(` Server is running on http://localhost:${PORT}`)
@@ -59,6 +62,10 @@ app.post("/faves/add/:id", (req,res) => {
     else
 
     addToFavs(res, showID)
+})
+
+app.get("/faves/show", (req, res) => {
+        getFaves(res)
 })
 
 app.get("/faves/show/:id", (req, res) => {

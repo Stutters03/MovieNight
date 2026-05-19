@@ -2,10 +2,12 @@ import express from 'express'
 import cors from 'cors'
 import { PORT } from './config.js'
 import { getFaves, getMovie, getMovies } from './readUtil.js'
-import { addToFavs, deleteFromFaves,  } from './creatUtils.js'
+import { addToFavs, deleteFromFaves, searchYear, updateMovie } from './creatUtils.js'
+import { favCollection } from './myMongo.js'
 
 const app = express()
 
+app.use(express.json())
 app.use(cors())
 
 app.listen(PORT, () => {
@@ -55,33 +57,60 @@ app.get("/info/:id", (req, res) => {
     getMovie(res, MovieID)
 })
 
-app.post("/faves/add/:id", (req,res) => {
+app.post("/faves/add/:id", (req, res) => {
     let showID = req.params.id
     if (!showID || showID.length != 24)
-        res.status(400).send({error: "Invalid ID"})
+        res.status(400).send({ error: "Invalid ID" })
     else
 
-    addToFavs(res, showID)
+        addToFavs(res, showID)
 })
 
 app.get("/faves/show", (req, res) => {
-        getFaves(res)
+    getFaves(res)
 })
 
 app.get("/faves/show/:id", (req, res) => {
     let id = req.params.id
     if (!id || id.length != 24)
-        res.status(400).send({error: "Invalid ID"})
+        res.status(400).send({ error: "Invalid ID" })
     else
 
-    getFaves(res, id)
+        getFaves(res, id)
 })
 
 app.delete('/faves/remove/:id', (req, res) => {
-   let id = req.params.id
+    let id = req.params.id
     if (!id || id.length != 24)
-        res.status(400).send({error: "Invalid ID"})
+        res.status(400).send({ error: "Invalid ID" })
     else
 
-    deleteFromFaves(res, id)
+        deleteFromFaves(res, id)
 })
+
+app.get("/year/movie/:num", (req, res) => {
+
+    const num = Number(req.params.num);
+
+    if (isNaN(num)) {
+        return res.status(400).json({
+            error: "Invalid Year"
+        });
+    }
+
+    searchYear(res, num);
+})
+
+
+
+app.put("/faves/update/:id", (req, res) => {
+    // const {fID, memo} = req.body
+    const data = req.body
+    console.log(req.body)
+    if (!data || (!data.memo && !data.watch)) {
+        res.status(400).json({ error: "Corrupted or missing request data" })
+        return
+    }
+   
+    updateMovie(res, req.params.id, data)
+});

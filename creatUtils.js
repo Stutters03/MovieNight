@@ -71,25 +71,59 @@ const deleteFromFaves = (res, id) => {
         })
 }
 
-const searchRating = (res, num) => {
-    favCollection
-    .countDocuments({ showID: num })
-        .then(counted => {
-            if (counted == 0) {
-                res.status(200).json({ error: `Rating: ${num} doesn't exist.` })
-                return
+const searchYear = (res, num) => {
+
+    moviesCollection
+        .find({ year: num })
+        .toArray()
+        .then(results => {
+
+            if (results.length === 0) {
+
+                return res.status(404).json({
+                    error: `Year ${num} doesn't exist.`
+                });
+
             }
 
-            favCollection
-                .deleteOne({ showID: num })
-                .then(result => {
-                    if (result.deletedCount > 0) {
-                        res.status(200).json({ message: "Rating number found successfully." })
-                    }
-                    else
-                        res.status(200).json({ error: "An occurred while attempting to search that rating." })
+            res.status(200).json(results);
+
+        })
+        .catch(err => {
+
+            res.status(500).json({
+                error: "An error occurred while searching that year."
+            });
+
+        });
+
+}
+
+const updateMovie = (res, mID, theMovie) => {
+    // convert fID to ObjectID
+    mID = new ObjectId(mID)
+
+    // update the memo field with the new value.
+    const query = { _id: mID }
+    const updateData = {
+        $set: theMovie
+    }
+    const options = { upsert: true }
+    favCollection
+        .updateOne(query, updateData, options)
+        .then(result => {
+            if (result.matchedCount == 0 || result.modifiedCount == 0) {
+                res.status(400).json({
+                    error: `Update failed: ${result.matchedCount} document(s) found and ${result.modifiedCount} document(s) updated.`
                 })
+                return
+            }
+            res.status(200).json({
+                message: "Movie upadted successfully."
+            })
         })
 }
 
-export { addToFavs, showFaves, deleteFromFaves, searchRating }
+
+
+export { addToFavs, showFaves, deleteFromFaves,searchYear, updateMovie, }

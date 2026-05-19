@@ -17,6 +17,7 @@ const getMovies = (res, type, page = 0) => {
             title: 1,
             year: 1,
             poster: 1,
+            rating:1,
         })
         .toArray()
         .then(resp => {

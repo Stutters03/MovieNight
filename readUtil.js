@@ -79,4 +79,22 @@ const getFaves = (res) => {
         })
 }
 
-export { getMovies, getMovie, getFaves }
+const RatingSearch = (res, rating) => {
+    moviesCollection.find({
+        "imdb.rating": { $gte: rating }
+    })
+    .limit(20)
+    .toArray()
+    .then(data => res.json(data))
+}
+
+const YearSearch = (res, year) => {
+    moviesCollection.find({
+        year: year
+    })
+    .limit(20)
+    .toArray()
+    .then(data => res.json(data))
+}
+
+export { getMovies, getMovie, getFaves, RatingSearch,YearSearch }

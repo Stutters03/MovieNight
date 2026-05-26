@@ -71,31 +71,31 @@ const deleteFromFaves = (res, id) => {
         })
 }
 
-const searchYear = (res, num) => {
+ const searchYear = (res, num) => {
 
     moviesCollection
-        .find({ year: num })
+         .find({ year: num })
         .toArray()
-        .then(results => {
+       .then(results => {
 
             if (results.length === 0) {
 
-                return res.status(404).json({
-                    error: `Year ${num} doesn't exist.`
+                 return res.status(404).json({
+                     error: `Year ${num} doesn't exist.`
                 });
 
             }
 
             res.status(200).json(results);
 
-        })
+         })
         .catch(err => {
 
             res.status(500).json({
                 error: "An error occurred while searching that year."
             });
 
-        });
+         });
 
 }
 
@@ -124,6 +124,33 @@ const updateMovie = (res, mID, theMovie) => {
         })
 }
 
+const searchByRating = (res, num) => {
+
+    moviesCollection
+        .find({ rating: Number(num) })
+        .toArray()
+        .then(results => {
+
+            if (results.length === 0) {
+
+                return res.status(404).json({
+                    error: `Rating ${num} doesn't exist.`
+                });
+
+            }
+
+            res.status(200).json(results);
+
+        })
+        .catch(err => {
+
+            res.status(500).json({
+                error: "An error occurred while searching that rating."
+            });
+
+        });
+
+}
 
 
-export { addToFavs, showFaves, deleteFromFaves,searchYear, updateMovie, }
+export { addToFavs, showFaves, deleteFromFaves, updateMovie, searchYear, searchByRating }

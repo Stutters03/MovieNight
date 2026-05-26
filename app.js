@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import { PORT } from './config.js'
-import { getFaves, getMovie, getMovies } from './readUtil.js'
+import { getFaves, getMovie, getMovies, RatingSearch, YearSearch } from './readUtil.js'
 import { addToFavs, deleteFromFaves, searchYear, updateMovie } from './creatUtils.js'
 import { favCollection } from './myMongo.js'
 
@@ -102,7 +102,6 @@ app.get("/year/movie/:num", (req, res) => {
 })
 
 
-
 app.put("/faves/update/:id", (req, res) => {
     // const {fID, memo} = req.body
     const data = req.body
@@ -113,4 +112,5 @@ app.put("/faves/update/:id", (req, res) => {
     }
    
     updateMovie(res, req.params.id, data)
-});
+})
+;
